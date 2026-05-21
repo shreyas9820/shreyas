@@ -1,0 +1,239 @@
+library = {}
+
+# --------------------------------
+# Load Data from File
+# --------------------------------
+
+def load_data():
+
+    try:
+        with open("library.txt", "r") as file:
+
+            for line in file:
+
+                data = line.strip().split(",")
+
+                if len(data) == 4:
+
+                    book_id = data[0]
+
+                    library[book_id] = {
+                        "name": data[1],
+                        "author": data[2],
+                        "quantity": int(data[3])
+                    }
+
+    except FileNotFoundError:
+        # File doesn't exist yet, so ignore
+        pass
+
+# --------------------------------
+# Save Data to File
+# --------------------------------
+
+def save_data():
+
+    with open("library.txt", "w") as file:
+
+        for book_id, details in library.items():
+
+            line = f"{book_id},{details['name']},{details['author']},{details['quantity']}\n"
+
+            file.write(line)
+
+# --------------------------------
+# Add Book
+# --------------------------------
+
+def add_book():
+
+    book_id = input("Enter Book ID: ")
+
+    if book_id in library:
+        print("Book ID already exists")
+        return
+
+    name = input("Enter Book Name: ")
+    author = input("Enter Author Name: ")
+
+    try:
+        quantity = int(input("Enter Quantity: "))
+    except ValueError:
+        print("Quantity must be a number")
+        return
+
+    library[book_id] = {
+        "name": name,
+        "author": author,
+        "quantity": quantity
+    }
+
+    save_data()
+
+    print("Book Added Successfully")
+
+# --------------------------------
+# View Books
+# --------------------------------
+
+def view_books():
+
+    if not library:
+        print("No Books Available")
+        return
+
+    print("\n===== BOOK LIST =====")
+
+    for book_id, details in library.items():
+
+        print(f"""
+Book ID   : {book_id}
+Book Name : {details['name']}
+Author    : {details['author']}
+Quantity  : {details['quantity']}
+-------------------------------
+""")
+
+# --------------------------------
+# Search Book
+# --------------------------------
+
+def search_book():
+
+    search = input("Enter Book ID or Name: ").lower()
+
+    found = False
+
+    for book_id, details in library.items():
+
+        if search == book_id.lower() or search == details['name'].lower():
+
+            print(f"""
+Book Found
+-----------
+Book ID   : {book_id}
+Book Name : {details['name']}
+Author    : {details['author']}
+Quantity  : {details['quantity']}
+""")
+
+            found = True
+
+    if not found:
+        print("Book Not Found")
+
+# --------------------------------
+# Issue Book
+# --------------------------------
+
+def issue_book():
+
+    book_id = input("Enter Book ID: ")
+
+    if book_id in library:
+
+        if library[book_id]["quantity"] > 0:
+
+            library[book_id]["quantity"] -= 1
+
+            save_data()
+
+            print("Book Issued Successfully")
+
+        else:
+            print("Book Out of Stock")
+
+    else:
+        print("Book Not Found")
+
+# --------------------------------
+# Return Book
+# --------------------------------
+
+def return_book():
+
+    book_id = input("Enter Book ID: ")
+
+    if book_id in library:
+
+        library[book_id]["quantity"] += 1
+
+        save_data()
+
+        print("Book Returned Successfully")
+
+    else:
+        print("Book Not Found")
+
+# --------------------------------
+# Delete Book
+# --------------------------------
+
+def delete_book():
+
+    book_id = input("Enter Book ID: ")
+
+    if book_id in library:
+
+        del library[book_id]
+
+        save_data()
+
+        print("Book Deleted Successfully")
+
+    else:
+        print("Book Not Found")
+
+# --------------------------------
+# Main Menu
+# --------------------------------
+
+def menu():
+
+    load_data()
+
+    while True:
+
+        print("""
+========== LIBRARY MANAGEMENT SYSTEM ==========
+1. Add Book
+2. View Books
+3. Search Book
+4. Issue Book
+5. Return Book
+6. Delete Book
+7. Exit
+""")
+
+        choice = input("Enter Your Choice: ")
+
+        if choice == "1":
+            add_book()
+
+        elif choice == "2":
+            view_books()
+
+        elif choice == "3":
+            search_book()
+
+        elif choice == "4":
+            issue_book()
+
+        elif choice == "5":
+            return_book()
+
+        elif choice == "6":
+            delete_book()
+
+        elif choice == "7":
+            print("Program Closed")
+            break
+
+        else:
+            print("Invalid Choice")
+
+# --------------------------------
+# Run Program
+# --------------------------------
+
+menu()
